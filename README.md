@@ -20,7 +20,7 @@ Keep file delivery fixed. Move C's polling phase while A and B keep their origin
 | First run, new value loaded | 1 | 2 | 4 | All three sign in |
 | Second run, new value loaded | 1 | 2 | 7 | C fails |
 
-C reads at ticks 0 and 4 in the first run, then at 3 and 7 in the second. File delivery happens before polling within a tick. The two runs give a file monitor the same evidence and a user two different outcomes.
+C reads at ticks 0 and 4 in the first run and at ticks 3 and 7 in the second. File delivery happens before polling within a tick. The two runs give a file monitor the same evidence and a user two different outcomes.
 
 [Reopen the file on every request](https://nikolatopalov.com/work/keyframe/?mode=read&cut=4&rollout=0#experiment) and compare that with [waiting ten ticks for an environment variable](https://nikolatopalov.com/work/keyframe/?mode=env&cut=10&rollout=0#experiment). Try replacing the pods in the second case.
 
@@ -51,7 +51,7 @@ The CLI prints JSON. Each trace lists pods A, B and C in order. `mount` is the d
 For pod $i$, let $d_i$ be the delivery tick from 1 to 4 and $p_i$ its polling offset from 0 to 3. With polling every four ticks and no replacement, the first read of the new file occurs at $r_i$. All three readers are current at $T$.
 
 $$
-r_i = d_i + ((p_i - d_i) \bmod 4), \qquad T = \max_{i \in \{A,B,C\}} r_i.
+r_i = d_i + ((p_i - d_i) \bmod 4), \qquad T = \max(r_A, r_B, r_C).
 $$
 
 At tick 4, a pod that receives its file at tick 1 can succeed with any of four offsets. Deliveries at ticks 2, 3 and 4 leave three, two and one successful offsets. That gives $4+3+2+1=10$ timely choices out of 16 for each pod.
