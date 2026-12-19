@@ -1,0 +1,16 @@
+{
+  "name": "keyframe-secret-rotation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reproduce a stale Kubernetes Secret reader with an exhaustive TypeScript model and a disposable kind cluster.",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Nikola Topalov",
+  "type": "module",
+  "engines": { "node": ">=24.3.0" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning demo/serve.mjs",
+    "build": "node --disable-warning=ExperimentalWarning demo/build.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test model.test.mjs cli.test.mjs lab/probe.test.mjs demo/demo.test.mjs",
+    "lab": "bash lab/run.sh"
+  }
+}
