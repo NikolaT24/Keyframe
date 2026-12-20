@@ -6,7 +6,7 @@
 
 [![At tick four, pods A and B have loaded version two. Pod C still uses version one, even though its file contains version two.](keyframe.svg)](https://nikolatopalov.com/work/keyframe/#experiment)
 
-The upper chips show the versions in use. The lower sheets show the mounted files. At tick $t = 4$, the issuer stops accepting $v_1$. Pod C has $v_2$ on disk, but its process missed the update by one tick.
+The upper chips show the versions in use. The lower sheets show the mounted files. At tick **4**, the issuer stops accepting **v₁**. Pod C has **v₂** on disk, but its process missed the update by one tick.
 
 I built a [TypeScript model](model.ts) to find two runs that look identical to a file monitor. Then I used [Docker and Kubernetes](lab/) to check which readers actually notice a Secret rotation.
 
@@ -48,17 +48,19 @@ The CLI prints JSON. Each trace lists pods A, B and C in order. `mount` is the d
 
 ## Why 3,096 schedules fail
 
-For pod $i$, let $d_i$ be the delivery tick from 1 to 4 and $p_i$ its polling offset from 0 to 3. With polling every four ticks and no replacement, the first read of the new file occurs at $r_i$. All three readers are current at $T$.
+For each pod, let **d** be the file delivery tick (1–4) and **p** the polling offset (0–3). With a poll every four ticks and no pod replacement, the first poll that sees the new file occurs at tick **r**.
 
-$$
-r_i = d_i + ((p_i - d_i) \bmod 4), \qquad T = \max(r_A, r_B, r_C).
-$$
+> **r = d + ((p − d) mod 4)**
 
-At tick 4, a pod that receives its file at tick 1 can succeed with any of four offsets. Deliveries at ticks 2, 3 and 4 leave three, two and one successful offsets. That gives $4+3+2+1=10$ timely choices out of 16 for each pod.
+The remainder is between 0 and 3. For example, if C receives the file at tick 4 and polls at offset 3, it waits three more ticks and loads the file at tick 7. The last of the three pods determines when every reader is ready.
 
-$$
-16^3 - 10^3 = 4{,}096 - 1{,}000 = 3{,}096.
-$$
+> **T = max(r(A), r(B), r(C))**
+
+A file delivered at tick 1 can be read by tick 4 with any of four polling offsets. Deliveries at ticks 2, 3 and 4 leave three, two and one successful offsets. Each pod has **4 + 3 + 2 + 1 = 10** timely choices out of 16.
+
+Across three pods, **16³ = 4,096** schedules are possible and **10³ = 1,000** succeed by tick 4. The rest fail.
+
+> **4,096 − 1,000 = 3,096**
 
 The [independent replay](model.test.mjs) advances time one tick at a time. It checks all 360,448 combinations of 4,096 indexed schedules, four reader policies, two replacement settings and eleven retirement ticks. It also replays the reported examples. The counts include unused offsets so each policy gets the same inputs. They measure coverage of a finite model, not the probability of an outage.
 
